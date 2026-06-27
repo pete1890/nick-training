@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>Nick's Summer Strength — Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nick Train">
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b29; --card2:#1b2436; --line:#26314a;
+    --txt:#e8eef9; --mut:#8b97ad; --acc:#4ade80; --acc2:#38bdf8;
+    --warn:#fbbf24; --bad:#f87171; --nick:#4ade80; --peter:#38bdf8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  body{padding:0 0 96px;max-width:680px;margin:0 auto}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,15,23,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 14px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row.wrap{flex-wrap:wrap}
+  .grow{flex:1}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+  h1 small{color:var(--mut);font-weight:500}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{flex:1;background:none;border:none;color:var(--mut);padding:8px 10px;font-size:13px;font-weight:600}
+  .seg button.on[data-p="Nick"]{background:rgba(74,222,128,.16);color:var(--nick)}
+  .seg button.on[data-p="Peter"]{background:rgba(56,189,248,.16);color:var(--peter)}
+  select,input,button{font-family:inherit}
+  select{background:var(--card);color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;padding:9px 10px;font-size:14px;font-weight:600}
+  .wrapper{padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+  .dayhead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+  .pill.acc{background:rgba(74,222,128,.14);color:var(--acc);border-color:transparent}
+  .dayhead h2{font-size:18px;margin:0}
+  .focus{color:var(--mut);font-size:13px;margin:2px 0 12px}
+  .ex{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+  .ex>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:10px}
+  .ex>summary::-webkit-details-marker{display:none}
+  .ex .name{font-weight:700;font-size:15px}
+  .ex .meta{color:var(--mut);font-size:12px;margin-top:2px}
+  .chev{margin-left:auto;color:var(--mut);transition:transform .15s}
+  details[open] .chev{transform:rotate(90deg)}
+  .exbody{padding:0 14px 14px}
+  .note{font-size:12px;color:var(--mut);background:var(--card2);border-radius:8px;padding:8px 10px;margin:0 0 12px;line-height:1.4}
+  .cue{color:var(--acc2)}
+  table.sets{width:100%;border-collapse:collapse}
+  table.sets th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:700;text-align:center;padding:0 4px 6px}
+  table.sets td{padding:4px 3px;text-align:center}
+  table.sets td.sn{color:var(--mut);font-weight:700;width:34px}
+  .inp{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:11px 6px;font-size:16px;text-align:center;font-weight:700}
+  .inp:focus{outline:none;border-color:var(--acc2)}
+  .ck{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);
+    color:var(--mut);font-size:18px;font-weight:800}
+  .ck.on{background:var(--acc);color:#06210f;border-color:transparent}
+  .target{font-size:12px;color:var(--mut)}
+  .target b{color:var(--txt)}
+  .btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+    padding:10px 12px;font-size:13px;font-weight:700}
+  .btn.acc{background:var(--acc);color:#06210f;border-color:transparent}
+  .btn.ghost{background:none}
+  .btn:active{transform:scale(.98)}
+  .restbar{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .timerwrap{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:680px;margin:0 auto;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(20,27,41,.97);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);display:none}
+  .timerwrap.show{display:block}
+  .tmr{font-variant-numeric:tabular-nums;font-size:34px;font-weight:800;letter-spacing:1px}
+  .tmr.go{color:var(--acc)} .tmr.done{color:var(--warn)}
+  .muted{color:var(--mut)} .small{font-size:12px}
+  .progresshint{font-size:12px;color:var(--warn);margin-top:8px;display:none}
+  .progresshint.show{display:block}
+  .savedtag{font-size:11px;color:var(--acc);opacity:0;transition:opacity .3s}
+  .savedtag.show{opacity:1}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .tab{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:12px}
+  .tab button{flex:1;background:none;border:none;color:var(--mut);font-weight:700;font-size:13px;padding:8px;border-radius:7px}
+  .tab button.on{background:var(--card2);color:var(--txt)}
+  .hist{font-size:13px}
+  .hist .hrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+  .empty{color:var(--mut);text-align:center;padding:30px 10px;font-size:14px}
+  a{color:var(--acc2)}
+  .kpi{display:flex;gap:8px}
+  .kpi .box{flex:1;background:var(--card2);border-radius:10px;padding:10px;text-align:center}
+  .kpi .box b{display:block;font-size:20px} .kpi .box span{font-size:11px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1 class="grow">Summer Strength <small id="whoLabel">· Nick</small></h1>
+    <div class="seg" id="person">
+      <button data-p="Nick" class="on">Nick</button>
+      <button data-p="Peter">Peter</button>
+    </div>
+  </div>
+  <div class="row wrap" style="margin-top:8px">
+    <select id="week"></select>
+    <select id="daySel" class="grow"></select>
+    <button class="btn ghost" id="syncBtn" style="padding:9px 10px"><span id="syncDot" class="small">○ local</span></button>
+    <span class="savedtag" id="saved">saved ✓</span>
+  </div>
+</header>
+
+<div class="wrapper">
+  <div class="tab">
+    <button data-v="train" class="on">Train</button>
+    <button data-v="hist">History</button>
+    <button data-v="info">Plan</button>
+  </div>
+
+  <div id="view-train"></div>
+
+  <div id="view-hist" style="display:none">
+    <div class="card">
+      <div class="kpi" id="kpi"></div>
+    </div>
+    <div class="card hist" id="histList"></div>
+    <div class="toolbar">
+      <button class="btn" id="exportCsv">Export CSV</button>
+      <button class="btn ghost" id="clearDay">Clear this day's log</button>
+    </div>
+  </div>
+
+  <div id="view-info" style="display:none">
+    <div class="card" id="infoCard"></div>
+  </div>
+</div>
+
+<div class="timerwrap" id="timerwrap">
+  <div class="row">
+    <div class="tmr" id="tmr">0:00</div>
+    <div class="grow small muted" id="tmrLabel">Rest</div>
+    <button class="btn" id="tAdd">+15s</button>
+    <button class="btn acc" id="tStop">Done</button>
+  </div>
+</div>
+
+<script>
+/* ---------- PROGRAM DEFINITION ----------
+   Starting weights are PER DUMBBELL (each hand) unless noted.
+   All weights are starting points for Nick (5'8", 135, novice). Peter loads his own. */
+const PROGRAM = {
+  meta:{ start:"2026-06-29", weeks:11, phaseNote:true },
+  weekPhases:[
+    "W1 · Adaptation / learn the lifts (loads light, perfect reps)",
+    "W2 · Adaptation / groove patterns (add a little load)",
+    "W3 · Accumulation / hypertrophy (build size + work capacity)",
+    "W4 · Accumulation / hypertrophy (push the rep range)",
+    "W5 · Accumulation / peak volume",
+    "W6 · DELOAD (−40% volume, easy, move well)",
+    "W7 · Strength / intensify (heavier, lower reps on mains)",
+    "W8 · Strength / intensify",
+    "W9 · Strength / power emphasis",
+    "W10 · Power + sport prep (sharpen, agility up)",
+    "W11 · DELOAD + transition to tryouts (prime, don't drain)"
+  ],
+  days:[
+    { id:"D1", tag:"Day 1 · Mon", title:"Lower — Strength", color:"acc",
+      focus:"Heavy legs. Build the base for checking and positioning.",
+      ex:[
+        {n:"Box / Broad Jump", s:4, r:"3", w:0, unit:"bodyweight", rest:75,
+         note:"<b>Power primer.</b> <span class='cue'>Land soft & stick it 1 sec</span> — this is your explosive first step. Quality over fatigue. Full rest."},
+        {n:"DB Goblet Squat", s:4, r:"6–8", w:30, unit:"one DB", rest:120,
+         note:"Hold one DB at chest. <span class='cue'>Chest tall, knees track over toes, sit between your hips.</span> This is the money lift for leg drive."},
+        {n:"DB Romanian Deadlift", s:4, r:"8", w:30, unit:"each hand", rest:90,
+         note:"<span class='cue'>Push hips BACK, soft knees, bar close to legs, feel the hamstrings.</span> Posterior chain = shove power."},
+        {n:"DB Reverse Lunge", s:3, r:"8 / leg", w:20, unit:"each hand", rest:0, sup:"A",
+         note:"Superset with calf raise. <span class='cue'>Step back, knee to floor, drive through front heel.</span>"},
+        {n:"DB Calf Raise", s:3, r:"12–15", w:25, unit:"each hand", rest:60, sup:"A",
+         note:"Pause 1 sec at the top. Protects the ankle for cuts and sprints."},
+        {n:"Pallof Press (band/cable)", s:3, r:"10 / side", w:0, unit:"band", rest:45,
+         note:"<b>Anti-rotation core.</b> <span class='cue'>Resist the twist.</span> Builds the trunk that wins stick battles."},
+        {n:"FINISHER · Bike Sprints", s:6, r:"20s hard / 40s easy", w:0, unit:"conditioning", rest:0,
+         note:"<b>VO2 builder.</b> Spin/stationary bike. <span class='cue'>20s genuinely hard, 40s easy spin, ×6.</span> Best finisher here — low impact on legs you just smoked, and it doesn't pile more posterior load on top of the RDLs. <i>Optional swap:</i> 6×15 KB swings if you want a power-conditioning emphasis instead. Log done."}
+      ]},
+    { id:"D2", tag:"Day 2 · Wed", title:"Upper + Power", color:"",
+      focus:"Push/pull strength + rotational power. Protect the shoulders.",
+      ex:[
+        {n:"Shoulder Prep (band)", s:2, r:"15", w:0, unit:"band", rest:30,
+         note:"Band pull-aparts + external rotations. <b>Non-negotiable arm care</b> for an overhead/stick athlete."},
+        {n:"Med-Ball Rotational Throw", s:4, r:"4 / side", w:0, unit:"med ball", rest:60,
+         note:"<b>Power.</b> <span class='cue'>Throw HARD into the wall, hips lead.</span> This is your shot and your check."},
+        {n:"DB Bench / Floor Press", s:4, r:"6–8", w:30, unit:"each hand", rest:90,
+         note:"<span class='cue'>Shoulder blades pinned, control down, drive up.</span> Floor press if shoulders are cranky."},
+        {n:"1-Arm DB Row", s:4, r:"8 / arm", w:30, unit:"one DB", rest:75,
+         note:"<span class='cue'>One side at a time — no cheating the weak side.</span> Exactly why we use dumbbells."},
+        {n:"Lat Pulldown / Assisted Pull-up", s:3, r:"8–10", w:80, unit:"lat machine", rest:75,
+         note:"<b>Vertical pull</b> (was missing). Lat pulldown, or band/TRX-assisted pull-ups on the bar. <span class='cue'>Drive elbows down to your ribs, no swing.</span> Cross-check and stick-on-stick strength. Log pulldown weight, or reps if doing pull-ups."},
+        {n:"DB Shoulder Press", s:3, r:"8–10", w:20, unit:"each hand", rest:0, sup:"B",
+         note:"Superset with rear delts. Don't arch the low back — ribs down."},
+        {n:"DB Rear-Delt Fly / Face Pull", s:3, r:"12–15", w:10, unit:"each hand", rest:60, sup:"B",
+         note:"Balances all the pressing. Healthy shoulders = durable athlete."},
+        {n:"DB Curl", s:3, r:"10", w:20, unit:"each hand", rest:0, sup:"C",
+         note:"Superset with triceps. Yes, arms — it keeps a 16-yr-old bought in. Earn it."},
+        {n:"DB Overhead Triceps Ext", s:3, r:"10", w:20, unit:"one DB", rest:45, sup:"C",
+         note:"Control it. Full stretch at the bottom."},
+        {n:"Hanging Leg Raise", s:3, r:"10–12", w:0, unit:"core", rest:45,
+         note:"<b>Core</b> on the pull-up bar. <span class='cue'>Control up AND down — no swinging.</span> Knees-up version if straight legs are too hard."},
+        {n:"FINISHER · Row Intervals", s:5, r:"250m", w:0, unit:"conditioning", rest:0,
+         note:"5×250m on the rower, ~60–75s rest between. Push each one. VO2 builder — log done."}
+      ]},
+    { id:"D3", tag:"Day 3 · Fri", title:"Lower — Single-Leg + Agility", color:"acc",
+      focus:"Single-leg strength + change of direction. Lacrosse is played on one leg.",
+      ex:[
+        {n:"Lateral Bound", s:4, r:"4 / side", w:0, unit:"bodyweight", rest:60,
+         note:"<b>Reactive power.</b> <span class='cue'>Jump side to side, stick the landing.</span> This is your dodge and recovery step."},
+        {n:"5-10-5 Pro Agility / Ladder", s:4, r:"1 run", w:0, unit:"agility", rest:75,
+         note:"<b>Reaction + change of direction.</b> Sprint, plant, change direction. Have Dad/Peter call the start direction so it's reactive, not memorized."},
+        {n:"DB Bulgarian Split Squat", s:4, r:"8 / leg", w:20, unit:"each hand", rest:90,
+         note:"Rear foot on a bench. <span class='cue'>The single best exercise in this whole plan for you.</span> Slow and honest."},
+        {n:"DB Single-Leg RDL", s:3, r:"8 / leg", w:20, unit:"each hand", rest:75,
+         note:"<span class='cue'>Balance + hamstring + ankle.</span> Exposes every weakness — that's the point."},
+        {n:"DB Step-Up", s:3, r:"10 / leg", w:20, unit:"each hand", rest:60,
+         note:"Knee-height box. Drive through the top foot, control the way down."},
+        {n:"Farmer's Carry (DB or KB)", s:3, r:"40 yds", w:50, unit:"each hand", rest:60,
+         note:"<b>Total-body + grip + trunk.</b> <span class='cue'>Tall, tight, fast feet.</span> Go heavy — grab the 50s (DB or KB). Best use of your kettlebells."},
+        {n:"FINISHER · Shuttle / Treadmill Sprints", s:6, r:"~25s", w:0, unit:"conditioning", rest:0,
+         note:"6 shuttles (walk back to recover) on turf, or 6×25s treadmill incline sprints. Stop-start = game shape. VO2 builder — log done."}
+      ]},
+    { id:"D4", tag:"Day 4 · Sat", title:"Active Recovery / Aerobic", color:"",
+      focus:"This IS the rest/recovery day. Low stress, build the engine, move well.",
+      ex:[
+        {n:"Zone-2 Cardio", s:1, r:"25–35 min", w:0, unit:"easy", rest:0,
+         note:"<b>Aerobic base = raises VO2max.</b> Spin/stationary bike, elliptical, rower, or easy treadmill jog — <span class='cue'>bike is best on a recovery day (lowest impact).</span> Pace you can hold a conversation at — nose breathing. This is the fix for 'low VO2.'"},
+        {n:"Mobility Flow + Foam Roll", s:1, r:"15 min", w:0, unit:"recovery", rest:0,
+         note:"Hips, ankles, T-spine, quads, glutes. <span class='cue'>Use the TRX for assisted deep squats and hip openers.</span> Roll out anything sore from the week."},
+        {n:"Reaction / Footwork Games", s:1, r:"10 min", w:0, unit:"fun", rest:0,
+         note:"Ladder, mirror drills, reaction ball. <span class='cue'>Keep it light and fun</span> — sharpen reaction without taxing the legs."},
+        {n:"Optional Core Circuit", s:2, r:"easy", w:0, unit:"core", rest:45,
+         note:"Planks, dead bugs, hollow holds. Only if he feels good."}
+      ]}
+  ]
+};
+const SUNDAY_NOTE = "Sunday = open day. Optional EASY Zone-2 cardio (bike / rower / elliptical / walk, 30–45 min) helps recovery and builds VO2 — NOT counterproductive as long as it stays easy. If he's beat up, take full rest. Tue & Thu are karate.";
+
+/* ---------- STATE ---------- */
+const LS_KEY = "nick_train_v1";
+const URL_KEY = "nick_sync_url";
+const QUEUE_KEY = "nick_sync_queue";
+let state = load();
+function load(){ try{return JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){return {}} }
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); flashSaved(); }
+function logKey(p,w,d){ return `${p}|W${w}|${d}`; }
+function getLog(p,w,d){ const k=logKey(p,w,d); return state[k]||(state[k]={sets:{},done:Date.now()}); }
+
+/* ---------- FIREBASE SYNC (Realtime Database REST — no SDK, no code to paste) ----------
+   Pete pastes ONE value: his Realtime Database URL. The app does the rest over plain
+   HTTPS (GET to read everyone's data, PUT per set to write). Field-level writes mean
+   three phones never clobber each other. */
+const FB_PATH = 'nicktrain/logs';
+function dbUrl(){ return (localStorage.getItem(URL_KEY)||'').replace(/\/+$/,''); }
+function setSyncUrl(u){ if(u) localStorage.setItem(URL_KEY, u.replace(/\/+$/,'')); else localStorage.removeItem(URL_KEY); }
+function syncUrl(){ return dbUrl(); }                 // back-compat name used at boot
+function fbKey(p,w,d,ei,si){ return `${p}__W${w}__${d}__${ei}__${si}`; }
+function recUrl(k){ return `${dbUrl()}/${FB_PATH}/${k}.json`; }
+function allUrl(){ return `${dbUrl()}/${FB_PATH}.json`; }
+let queue = JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]');
+let flushT=null;
+function saveQueue(){ localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); }
+
+function buildRec(p,w,d,ei,si,cell){
+  const day=PROGRAM.days.find(x=>x.id===d); const u=cell.u||Date.now();
+  return { u, ts:new Date(u).toISOString(), person:p, week:w,
+    day:day?day.title:d, exercise:day?day.ex[ei].n:String(ei), set:si+1,
+    reps:cell.reps??'', weight:cell.weight??'', done:cell.done?1:0 };
+}
+// touch a cell timestamp, mirror to local, and queue a push
+function touchCell(p,w,d,ei,si){
+  const log=getLog(p,w,d); const arr=log.sets[ei]||(log.sets[ei]=[]); const cell=arr[si]||(arr[si]={});
+  cell.u=Date.now(); log.done=Date.now(); save();
+  if(!dbUrl()) return;
+  queue.push({ k:fbKey(p,w,d,ei,si), rec:buildRec(p,w,d,ei,si,cell) });
+  saveQueue(); scheduleFlush();
+}
+function scheduleFlush(){ clearTimeout(flushT); flushT=setTimeout(flush,1200); }
+async function flush(){
+  if(!dbUrl()||!queue.length) return;
+  const batch=queue.slice(); setSync('syncing');
+  try{
+    for(const item of batch){
+      const r=await fetch(recUrl(item.k),{method:'PUT',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify(item.rec)});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+    }
+    queue=queue.slice(batch.length); saveQueue(); setSync('ok');
+  }catch(e){ setSync('off'); }   // keep queue, retry on next tick
+}
+async function pull(){
+  if(!dbUrl()) return; setSync('syncing');
+  try{
+    const r=await fetch(allUrl(),{method:'GET'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const obj=await r.json();
+    if(obj && typeof obj==='object') mergeRemote(obj);
+    setSync('ok'); rerender();
+  }catch(e){ setSync('off'); }
+}
+function mergeRemote(obj){
+  Object.entries(obj).forEach(([k,r])=>{
+    if(!r) return;
+    const parts=String(k).split('__'); if(parts.length<5) return;
+    const p=parts[0], w=+String(parts[1]).replace('W',''), d=parts[2], ei=+parts[3], si=+parts[4];
+    const log=state[logKey(p,w,d)]||(state[logKey(p,w,d)]={sets:{},done:0});
+    const arr=log.sets[ei]||(log.sets[ei]=[]); const cur=arr[si]||{};
+    const ru=r.u||(r.ts?new Date(r.ts).getTime():0);
+    if(ru>=(cur.u||0)){
+      arr[si]={ reps:(r.reps===''||r.reps==null)?undefined:Number(r.reps),
+                weight:(r.weight===''||r.weight==null)?undefined:Number(r.weight),
+                done:(r.done===1||r.done==='1'||r.done===true), u:ru };
+    }
+  });
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+function queueAllLocal(){
+  Object.keys(state).forEach(k=>{
+    const [p,wtok,d]=k.split('|'); const w=+String(wtok).replace('W',''); const log=state[k];
+    Object.entries(log.sets||{}).forEach(([ei,arr])=>arr.forEach((cell,si)=>{
+      if(!cell)return; if(cell.reps==null&&cell.weight==null&&!cell.done)return;
+      queue.push({ k:fbKey(p,w,d,+ei,si), rec:buildRec(p,w,d,+ei,si,cell) });
+    }));
+  });
+  saveQueue();
+}
+function setSync(s){
+  const el=document.getElementById('syncDot'); if(!el) return;
+  const map={ok:['● synced','var(--acc)'],syncing:['⟳ syncing','var(--warn)'],
+             off:['● offline','var(--bad)'],none:['○ local only','var(--mut)']};
+  const m=map[s]||map.none; el.textContent=m[0]; el.style.color=m[1];
+}
+// periodic + on-focus sync — pull so other phones' updates show up live
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ flush(); pull(); }});
+setInterval(()=>{ if(dbUrl()){ flush(); pull(); } },15000);
+
+let person="Nick", week=1, dayId="D1", viewMode="train";
+
+/* ---------- WEEK START DATES ---------- */
+function weekDates(){
+  const out=[]; const s=new Date(PROGRAM.meta.start+"T00:00:00");
+  for(let i=0;i<PROGRAM.meta.weeks;i++){ const d=new Date(s); d.setDate(s.getDate()+i*7); out.push(d); }
+  return out;
+}
+function fmt(d){ return (d.getMonth()+1)+"/"+d.getDate(); }
+
+/* ---------- RENDER HEADER SELECTS ---------- */
+function fillSelects(){
+  const wsel=document.getElementById('week'); const dates=weekDates();
+  wsel.innerHTML = dates.map((d,i)=>`<option value="${i+1}">Week ${i+1} · ${fmt(d)}</option>`).join('');
+  // auto-pick current week
+  const today=new Date(); let cur=1;
+  dates.forEach((d,i)=>{ const end=new Date(d); end.setDate(d.getDate()+6); if(today>=d && today<=end) cur=i+1; });
+  if(today>dates[dates.length-1]) cur=PROGRAM.meta.weeks;
+  week=cur; wsel.value=cur;
+  const dsel=document.getElementById('daySel');
+  dsel.innerHTML = PROGRAM.days.map(d=>`<option value="${d.id}">${d.tag} · ${d.title}</option>`).join('');
+  dsel.value=dayId;
+}
+
+/* ---------- RENDER TRAIN VIEW ---------- */
+function renderTrain(){
+  const day = PROGRAM.days.find(d=>d.id===dayId);
+  const log = getLog(person,week,dayId);
+  const el=document.getElementById('view-train');
+  let html = `<div class="card">
+    <div class="dayhead">
+      <span class="pill ${day.color}">${day.tag}</span>
+      <h2>${day.title}</h2>
+    </div>
+    <div class="focus">${day.focus}</div>
+    <div class="note">${PROGRAM.weekPhases[week-1]}</div>`;
+  day.ex.forEach((ex,ei)=>{
+    const sl = log.sets[ei]||(log.sets[ei]=[]);
+    const isCond = ['conditioning','easy','recovery','fun','core','agility','band','bodyweight','med ball'].includes(ex.unit);
+    let rows='';
+    for(let s=0;s<ex.s;s++){
+      const cell = sl[s]||{};
+      const prevW = lastWeight(person,dayId,ei,s);
+      const wPlace = ex.w?ex.w:(prevW||'');
+      rows += `<tr>
+        <td class="sn">${s+1}</td>
+        <td><input class="inp" inputmode="numeric" data-e="${ei}" data-s="${s}" data-f="reps"
+             placeholder="${ex.r.replace(/[^0-9–-]/g,'')||'–'}" value="${cell.reps??''}"></td>
+        ${isCond?'<td class="muted small">—</td>':
+          `<td><input class="inp" inputmode="decimal" data-e="${ei}" data-s="${s}" data-f="weight"
+             placeholder="${wPlace}" value="${cell.weight??''}"></td>`}
+        <td><button class="ck ${cell.done?'on':''}" data-e="${ei}" data-s="${s}" data-rest="${ex.rest}">✓</button></td>
+      </tr>`;
+    }
+    const wlabel = ex.w? `Start: <b>${ex.w} lb</b> ${ex.unit}` : ex.unit;
+    html += `<details class="ex" ${ei===0?'open':''}>
+      <summary>
+        <div>
+          <div class="name">${ex.sup?`<span class="muted">${ex.sup})</span> `:''}${ex.n}</div>
+          <div class="meta">${ex.s} × ${ex.r} · rest ${ex.rest?ex.rest+'s':'—'} · ${wlabel}</div>
+        </div>
+        <span class="chev">›</span>
+      </summary>
+      <div class="exbody">
+        <div class="note">${ex.note}</div>
+        <table class="sets">
+          <thead><tr><th>Set</th><th>Reps</th>${isCond?'<th></th>':'<th>Weight</th>'}<th>✓</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${ex.rest?`<div class="restbar"><button class="btn ghost startRest" data-rest="${ex.rest}">⏱ Start ${ex.rest}s rest</button></div>`:''}
+        <div class="progresshint" id="ph-${ei}">↑ Hit the top of the rep range on every set with clean form? Add weight next session (legs +5 lb, upper +2.5–5 lb).</div>
+      </div>
+    </details>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+  bindTrain();
+}
+function bindTrain(){
+  document.querySelectorAll('#view-train .inp').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const ei=+inp.dataset.e, s=+inp.dataset.s, f=inp.dataset.f;
+      const log=getLog(person,week,dayId);
+      const sl=log.sets[ei]||(log.sets[ei]=[]); sl[s]=sl[s]||{};
+      sl[s][f]= inp.value===''?undefined: (f==='reps'?parseInt(inp.value):parseFloat(inp.value));
+      touchCell(person,week,dayId,ei,s);
+    });
+  });
+  document.querySelectorAll('#view-train .ck').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const ei=+b.dataset.e, s=+b.dataset.s;
+      const log=getLog(person,week,dayId);
+      const sl=log.sets[ei]||(log.sets[ei]=[]); sl[s]=sl[s]||{};
+      sl[s].done=!sl[s].done; b.classList.toggle('on',sl[s].done);
+      touchCell(person,week,dayId,ei,s);
+      if(sl[s].done && +b.dataset.rest>0) startTimer(+b.dataset.rest);
+    });
+  });
+  document.querySelectorAll('#view-train .startRest').forEach(b=>{
+    b.addEventListener('click',()=>startTimer(+b.dataset.rest));
+  });
+}
+function lastWeight(p,d,ei,s){
+  // find most recent logged weight for this person/day/exercise/set across weeks
+  for(let w=PROGRAM.meta.weeks; w>=1; w--){
+    const l=state[logKey(p,w,d)];
+    if(l&&l.sets[ei]&&l.sets[ei][s]&&l.sets[ei][s].weight) return l.sets[ei][s].weight;
+  }
+  return '';
+}
+
+/* ---------- REST TIMER ---------- */
+let tInt=null, tLeft=0;
+function startTimer(sec){
+  tLeft=sec; const wrap=document.getElementById('timerwrap'); wrap.classList.add('show');
+  document.getElementById('tmrLabel').textContent='Rest';
+  clearInterval(tInt); paintTimer();
+  tInt=setInterval(()=>{ tLeft--; paintTimer();
+    if(tLeft<=0){ clearInterval(tInt); buzz();
+      document.getElementById('tmr').className='tmr done';
+      document.getElementById('tmrLabel').textContent='GO — next set'; }
+  },1000);
+}
+function paintTimer(){
+  const t=document.getElementById('tmr');
+  const m=Math.floor(Math.max(tLeft,0)/60), s=Math.max(tLeft,0)%60;
+  t.textContent=`${m}:${String(s).padStart(2,'0')}`;
+  t.className='tmr go';
+}
+function buzz(){ if(navigator.vibrate) navigator.vibrate([200,80,200]); }
+document.getElementById('tStop').onclick=()=>{ clearInterval(tInt); document.getElementById('timerwrap').classList.remove('show'); };
+document.getElementById('tAdd').onclick=()=>{ tLeft+=15; paintTimer(); };
+
+/* ---------- HISTORY ---------- */
+function renderHist(){
+  const rows=[]; let totalSets=0, totalVol=0, sessions=new Set();
+  Object.keys(state).forEach(k=>{
+    const [p,w,d]=k.split('|'); if(p!==person) return;
+    const log=state[k]; let setsDone=0, vol=0;
+    Object.values(log.sets||{}).forEach(arr=>arr.forEach(s=>{
+      if(s&&s.done){ setsDone++; totalSets++; if(s.weight&&s.reps){ vol+=s.weight*s.reps; totalVol+=s.weight*s.reps; } }
+    }));
+    if(setsDone>0){ sessions.add(k); rows.push({k,p,w,d,setsDone,vol,t:log.done}); }
+  });
+  rows.sort((a,b)=>b.t-a.t);
+  document.getElementById('kpi').innerHTML=
+    `<div class="box"><b>${sessions.size}</b><span>sessions</span></div>
+     <div class="box"><b>${totalSets}</b><span>sets logged</span></div>
+     <div class="box"><b>${Math.round(totalVol).toLocaleString()}</b><span>lb volume</span></div>`;
+  const dayName=id=>{const d=PROGRAM.days.find(x=>x.id===id);return d?d.title:id;};
+  document.getElementById('histList').innerHTML = rows.length? rows.map(r=>
+    `<div class="hrow"><span>${r.w.replace('W','Week ')} · ${dayName(r.d)}</span>
+     <span class="muted">${r.setsDone} sets · ${r.vol?Math.round(r.vol).toLocaleString()+' lb':'—'}</span></div>`
+  ).join('') : `<div class="empty">No sessions logged for ${person} yet. Go lift.</div>`;
+}
+document.getElementById('exportCsv').onclick=()=>{
+  let csv="person,week,day,exercise,set,reps,weight,done\n";
+  Object.keys(state).forEach(k=>{
+    const [p,w,d]=k.split('|'); const log=state[k]; const day=PROGRAM.days.find(x=>x.id===d);
+    Object.entries(log.sets||{}).forEach(([ei,arr])=>arr.forEach((s,si)=>{
+      if(!s) return; const ex=day?day.ex[ei]:{n:ei};
+      csv+=`${p},${w.replace('W','')},${day?day.title:d},"${ex.n}",${si+1},${s.reps??''},${s.weight??''},${s.done?1:0}\n`;
+    }));
+  });
+  const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=`nick-training-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+};
+document.getElementById('clearDay').onclick=()=>{
+  if(!confirm(`Clear ${person}'s log for Week ${week} · ${dayId}?`)) return;
+  delete state[logKey(person,week,dayId)]; save(); renderTrain(); renderHist();
+};
+
+/* ---------- INFO ---------- */
+function renderInfo(){
+  const dates=weekDates();
+  const u=syncUrl();
+  document.getElementById('infoCard').innerHTML = `
+   <h2 style="margin-top:0">Multi-device sync</h2>
+   <p class="small muted">${u?'Connected. All three phones read & write the same database — updates appear within ~15 seconds.':'Local only right now. Paste your Firebase Realtime Database URL to sync across phones. ~5-min setup, no code — full steps in SETUP.md.'}</p>
+   <div class="row" style="gap:8px">
+     <input class="inp" id="urlInput" style="text-align:left;padding:11px" placeholder="https://your-app-default-rtdb.firebaseio.com" value="${u||''}">
+   </div>
+   <div class="toolbar">
+     <button class="btn acc" id="connectBtn">${u?'Update & Sync':'Connect'}</button>
+     ${u?'<button class="btn ghost" id="disconnectBtn">Disconnect</button>':''}
+   </div>
+   <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+   <h2 style="margin-top:0">The Week</h2>
+   <p class="small muted">Mon — Day 1 Lower Strength · Tue — Karate · Wed — Day 2 Upper+Power · Thu — Karate · Fri — Day 3 Single-Leg+Agility · Sat — Day 4 Active Recovery · Sun — open.</p>
+   <div class="note">${SUNDAY_NOTE}</div>
+   <h2>How to progress</h2>
+   <p class="small">Double progression: work in the rep range. When he hits the TOP of the range on every set with clean form, bump the weight next time — <b>legs +5 lb, upper body +2.5–5 lb</b> (or the next dumbbell up) — and start again at the bottom of the range.</p>
+   <p class="small muted"><b>The 50-lb ceiling:</b> your DBs/KBs top out at 50/hand. When a lower-body lift gets easy at the 50s (mostly Peter, maybe Nick by August), don't chase weight you don't have — switch to a <b>3-second lowering tempo</b>, add reps, or go <b>single-leg</b> (Bulgarian/step-up). All three make 50 lb feel like 70 and are better for him anyway.</p>
+   <h2>Rest = structure</h2>
+   <p class="small">Tap the green ✓ when a set is done and the rest timer fires automatically. Live by it. <b>Full rest on heavy mains</b> (don't rush strength); keep accessory and conditioning tight.</p>
+   <h2>The 11 weeks</h2>
+   <div class="small">${PROGRAM.weekPhases.map((p,i)=>`<div class="hrow"><span>${fmt(dates[i])}</span><span class="muted">${p.replace(/^W\d+ · /,'')}</span></div>`).join('')}</div>`;
+  const cb=document.getElementById('connectBtn');
+  if(cb) cb.onclick=async()=>{
+    let v=document.getElementById('urlInput').value.trim().replace(/\/+$/,'');
+    if(!/^https:\/\/[a-z0-9-]+.*\.(firebaseio\.com|firebasedatabase\.app)$/i.test(v)){ alert('That doesn\'t look like a Firebase Realtime Database URL. It should end in .firebaseio.com or .firebasedatabase.app — see SETUP.md.'); return; }
+    setSyncUrl(v); setSync('syncing');
+    queueAllLocal();           // push anything already logged on this phone
+    await flush(); await pull(); renderInfo();
+  };
+  const db=document.getElementById('disconnectBtn');
+  if(db) db.onclick=()=>{ if(confirm('Disconnect this device from the sheet? Local data stays.')){ setSyncUrl(''); setSync('none'); renderInfo(); } };
+}
+
+/* ---------- NAV / EVENTS ---------- */
+document.getElementById('person').addEventListener('click',e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  person=e.target.dataset.p;
+  document.querySelectorAll('#person button').forEach(b=>b.classList.toggle('on',b.dataset.p===person));
+  document.getElementById('whoLabel').textContent='· '+person;
+  rerender();
+});
+document.getElementById('week').addEventListener('change',e=>{week=+e.target.value;rerender();});
+document.getElementById('daySel').addEventListener('change',e=>{dayId=e.target.value;rerender();});
+document.querySelectorAll('.tab button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    viewMode=b.dataset.v;
+    document.querySelectorAll('.tab button').forEach(x=>x.classList.toggle('on',x===b));
+    ['train','hist','info'].forEach(v=>document.getElementById('view-'+v).style.display = v===viewMode?'':'none');
+    if(viewMode==='hist')renderHist(); if(viewMode==='info')renderInfo();
+  });
+});
+let savedT=null;
+function flashSaved(){ const s=document.getElementById('saved'); s.classList.add('show'); clearTimeout(savedT); savedT=setTimeout(()=>s.classList.remove('show'),1200); }
+function rerender(){ if(viewMode==='train')renderTrain(); if(viewMode==='hist')renderHist(); if(viewMode==='info')renderInfo(); }
+
+/* ---------- BOOT ---------- */
+document.getElementById('syncBtn').onclick=async()=>{
+  if(!syncUrl()){ viewMode='info'; document.querySelectorAll('.tab button').forEach(x=>x.classList.toggle('on',x.dataset.v==='info')); ['train','hist','info'].forEach(v=>document.getElementById('view-'+v).style.display=v==='info'?'':'none'); renderInfo(); return; }
+  await flush(); await pull();
+};
+fillSelects(); renderTrain();
+setSync(syncUrl()?'ok':'none');
+if(syncUrl()){ flush(); pull(); }
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
